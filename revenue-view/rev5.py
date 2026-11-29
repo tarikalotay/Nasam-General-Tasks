@@ -1,4 +1,12 @@
-# Platform GMV, active brands — mcp_read.revenue pull 22 Nov 2026: (brand, channel, ym, gmv, orders)
+# Platform GMV, active brands — mcp_read.revenue pull 29 Nov 2026: (brand, channel, ym, gmv, orders)
+# WHICH BRANDS ARE NASAM'S: mcp_read.brands carries an isNasamManaged flag. It is the platform's own
+# answer and it settles a question this file used to guess at. Read it every run:
+#   SELECT id,"brandName","isActive","isNasamManaged" FROM mcp_read.brands   (includeInactive:true)
+# On 29 Nov it names 15 active managed brands. The nine this file has always carried are managed;
+# Bimkook is managed too (it was wrongly in UNMAPPED below); five more were connected in November
+# and are listed in NEW_MANAGED further down. Every other active brand is isNasamManaged=false —
+# self-serve App Store stores, not Nasam clients. That closes the open question UNMAPPED used to
+# carry: they are not prospects mid-onboarding and not test data.
 # NAME: the platform renamed the brand "Invita" to "Inivita" in Nov 2026. It is kept as "Invita"
 # here, the name the whole series and every past delivery uses; the pull selects "Inivita" and
 # emits "Invita". The CLIENT key in build.py has always been "Inivita" — they are not the same key.
@@ -109,8 +117,8 @@ REV_ACT=[
 ("Nokush","Noon","2026-08",1475.33,28),
 ("Nokush","Noon","2026-09",484.62,10),
 ("Nokush","Noon","2026-10",397.85,4),
-("Nokush","Salla","2025-11",777.45,6),
-("Nokush","Salla","2025-12",2172.19,10),
+("Nokush","Salla","2025-11",356.41,3),
+("Nokush","Salla","2025-12",1022.55,5),
 ("Nokush","Salla","2026-01",653.12,4),
 ("Nokush","Salla","2026-02",953.57,5),
 ("Nokush","Salla","2026-03",855.08,5),
@@ -174,19 +182,34 @@ REV_ACT=[
 ("Wadi Halfa","Trendyol","2026-07",1200.15,7),
 ("Wadi Halfa","Trendyol","2026-08",180.15,1),
 ]
+# A CLOSED MONTH'S GMV CAN MOVE AFTER IT WAS BILLED. In the week to 29 Nov the rollup for
+# Nokush · Salla fell in two months that were invoiced and paid a year ago:
+#   2025-11  777.45 / 6 orders  ->  356.41 / 3 orders
+#   2025-12  2,172.19 / 10      ->  1,022.55 / 5
+# The rows above now carry the new figures, because the platform's current rollup is what the
+# platform reports; the restatement is recorded here so the GMV column is never read as the base
+# the commission was charged on. It is not: Nokush's own December 2025 invoice
+# (NASAM-ORG-4-12-2025, Paid) bills Salla commission of 80.47, i.e. a base of 1,149.57 — between
+# last week's reading and this one, and matching neither. On the same invoice Amazon ties exactly
+# (1,549.86 / 34 orders), Noon ties on value but not order count (6 on the invoice, 8 in the view),
+# and Trendyol ties on neither. So the revenue rollup and the billing engine's order basis have
+# never agreed for old months, and both drift. What is contractually true is the issued invoice,
+# which build.py reads from Wafeq and which did not change. The mapping check is unaffected: it
+# only ever compares the newest closed month (mapping.BILLED_MONTH), where the drift is slight.
+RESTATED=[("Nokush","Salla","2025-11",777.45,356.41),("Nokush","Salla","2025-12",2172.19,1022.55)]
+
 # Invita - Salla from its integration date (10 Sep 2026), for the run that first reports September.
 INVITA_SALLA_FROM_INTEGRATION=(215869.85, 1449)   # 10-30 Sep 2026
 # Al-safa Care - Salla from its integration date (20 Oct 2026), by month. build.py injects it.
 AL_SAFA_FROM_INTEGRATION={"2026-10":(9428.84,36)}
 
-# Brands the PLATFORM now syncs that this workbook does NOT cover, with the GMV earned from each
-# one's own integration date (everything before that is backfill and is not Nasam's to show).
-# None of them maps to a Wafeq client and none has ever been invoiced, so none can be commissioned
-# here: folding them into managed GMV would show sales the business may earn nothing on. They are
-# reported on sheet 1 as their own block instead, and what they are is an open question —
-# Salla App Store subscribers, prospects mid-onboarding, or test data.
-#   العيسائي للاطفال موندو توندو appears in build.py SAAS_SUBS as a Salla app trial that lapsed in
-#   June, which is evidence for the first reading. متجر تجريبي means "test store".
+# Brands the PLATFORM syncs that this workbook does NOT cover, with the GMV earned from each one's
+# own integration date (everything before that is backfill and is not Nasam's to show).
+# isNasamManaged is FALSE for every brand in this block: the platform itself says they are not
+# Nasam's clients. None maps to a Wafeq client and none has ever been invoiced. They are reported
+# on sheet 1 as their own block and never folded into a total.
+#   العيسائي للاطفال موندو توندو also appears in build.py SAAS_SUBS as a Salla app trial that
+#   lapsed in June, which fits: these are App Store stores Nasam's app serves, not managed brands.
 # (brand, ym, gmv, orders, synced_on)
 UNMAPPED=[
 # RIWAQ was DEACTIVATED on the platform in the week to 22 Nov while still selling (last order
@@ -198,11 +221,46 @@ UNMAPPED=[
 ("RIWAQ","2026-10",116401.79,740,"2026-09-08"),
 ("العيسائي للاطفال موندو توندو","2026-10",105783.63,478,"2026-10-25"),
 ("بريم بوكس PREMBOX","2026-10",12260.91,46,"2026-10-26"),
-("Bimkook","2026-10",97.48,2,"2026-10-26"),
+# Bimkook was here last week. It is isNasamManaged=TRUE, so it is not an unmapped store: it has
+# moved to NEW_MANAGED below. Its only in-window sales are 97.48 / 2 orders from 26 Oct.
 ]
 # Synced but with no sales since: MOODYUL (4 Oct). The test store متجر تجريبي, بدر للتقنية and
 # ساعات have been deactivated on the platform and drop out of this block.
 UNMAPPED_NO_SALES=["MOODYUL"]   # متجر تجريبي, بدر للتقنية and ساعات were deactivated with no sales
 UNMAPPED_FROZEN={"RIWAQ":"2026-11-22"}   # deactivated: figures above are the last complete reading
+
+# CONNECTED IN NOVEMBER 2026 — AFTER THIS WORKBOOK'S WINDOW.
+# Thirteen brands joined the platform between 2 and 27 Nov 2026. Every one arrived with its history
+# backfilled (a year or more of it), so their Nov 2025 - Oct 2026 figures in mcp_read.revenue are
+# pre-integration backfill and NONE of it is Nasam's. Keeping them out of REV_ACT is the same
+# integration-date rule already applied to Sonbol, Invita·Salla and Al-safa Care. The backfill they
+# bring is large enough to matter: Lana Pets alone shows 388k-1.14m SAR a month on Salla from
+# Nov 2025, محاسن 5.46m on Zid in September, and folding any of it in would overstate the window by
+# millions. Figures below are from each brand's own integration date to 29 Nov 2026.
+#
+# NEW_MANAGED — isNasamManaged=TRUE. These are clients. None has a Wafeq contact yet and none has
+# been invoiced: the first org invoice for a November month is cut at the start of December, so
+# nothing is overdue. Their commercial terms are not recorded anywhere this repo can read, which
+# makes them the December close's first job. (brand, integrated_on, gmv_from_integration, orders)
+NEW_MANAGED=[
+("Lana Pets","2026-11-02",993604.50,3104),
+("عنوان القهوة","2026-11-05",802558.27,9417),
+("محاسن","2026-11-05",1065281.98,4187),
+("The Beauty Secrets","2026-11-05",269451.30,1480),
+("ناتشورال تاتش","2026-11-07",243602.21,1307),
+("Bimkook","2026-10-26",428.91,9),
+]
+# SELF_SERVE_NOV — isNasamManaged=FALSE. App Store stores that joined in November; recorded so the
+# unmapped block is not read as the whole of what the platform syncs. Not Nasam's revenue.
+SELF_SERVE_NOV=[
+("سيف بلص","2026-11-15",89690.12,337),
+("الوعل Alwaal","2026-11-25",24728.39,123),
+("ليقنت","2026-11-16",4133.26,29),
+("متجر باجبع","2026-11-25",2031.54,18),
+("Ebbdaa art","2026-11-27",2002.82,3),
+("ماتشا البحر™","2026-11-18",1735.55,14),
+("Dasty","2026-11-21",1472.58,16),
+("wave","2026-11-16",267.80,2),
+]
 # retained for build.py compatibility (retail now comes from po_plat.py — platform purchase orders)
 PO=[]

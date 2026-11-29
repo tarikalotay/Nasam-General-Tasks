@@ -1,4 +1,4 @@
-# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 22 Nov 2026.
+# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 29 Nov 2026.
 # Q2 is closed: the view now exposes requestedValue / acceptedValue / receivedValue alongside the
 # three stages and an `outcome` label, so the closed-PO CSV export is retired. Retail commission is
 # charged on RECEIVED value, so receivedValue is the base.
@@ -10,7 +10,13 @@
 # unfulfilled): a cancelled or short PO can still have received units, and those are billable.
 # Check two things each run — receivedValue IS NULL (a stage nobody recorded, never treated as 0)
 # and acceptedUnits IS NULL (which would make a `rejected`/`unfulfilled` outcome untrustworthy).
-# Both were zero across all 27 brand-channel-months in this pull.
+# Both were zero across all 35 brand-channel-months in this pull.
+# Marah · Amazon Retail October was restated down this week, 5,626.10 -> 5,593.10 (33.00, i.e.
+# 1.98 of commission at 6%) — a closed PO's received value moved after the month was billed. The
+# same caution as rev5.RESTATED applies: the issued invoice is what is contractually true.
+# The four 2026-11 rows are post-window and build.py gates them out. Both of Wadi Halfa's November
+# rows are 0.00 across 14 closed POs — nothing received, so nothing billable, which is a real
+# outcome and not a missing stage (receivedValue is 0, not null).
 # (brand, channel, ym, received_sar)
 PO_CLOSED=[
 ("Marah","Amazon Retail","2025-11",110.00),
@@ -24,7 +30,7 @@ PO_CLOSED=[
 ("Marah","Amazon Retail","2026-07",5179.00),
 ("Marah","Amazon Retail","2026-08",6348.40),
 ("Marah","Amazon Retail","2026-09",5085.80),
-("Marah","Amazon Retail","2026-10",5626.10),
+("Marah","Amazon Retail","2026-10",5593.10),
 ("SONDOS","Amazon Retail","2025-11",1101.60),
 ("SONDOS","Amazon Retail","2025-12",239.94),
 ("SONDOS","Amazon Retail","2026-01",2676.61),
@@ -44,6 +50,10 @@ PO_CLOSED=[
 ("Wadi Halfa","Ninja Retail","2026-08",9120.70),
 ("Wadi Halfa","Ninja Retail","2026-09",13231.84),
 ("Wadi Halfa","Ninja Retail","2026-10",1487.00),
+("Marah","Amazon Retail","2026-11",3310.20),
+("SONDOS","Amazon Retail","2026-11",1867.90),
+("Wadi Halfa","Amazon Retail","2026-11",0.00),
+("Wadi Halfa","Ninja Retail","2026-11",0.00),
 ]
 # commission rate per brand on retail
 RETAIL_RATE={"Marah":0.06,"SONDOS":0.06,"Wadi Halfa":0.04}

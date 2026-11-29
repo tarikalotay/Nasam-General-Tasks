@@ -23,7 +23,20 @@ def get_all(resource):
         page+=1
     return out
 
-snap={r: get_all(r) for r in ("invoices","contacts","items","projects")}
+def canon(rows):
+    """Order the snapshot so it only changes when the ledger does.
+
+    Wafeq returns each invoice's `attachments` in arbitrary order, and the record order within a
+    page is not guaranteed either. That churned this file on every pull — in the week to 29 Nov the
+    whole 1.2MB diff was 18 invoices whose attachment ids had been shuffled, with no amount, status
+    or balance touched. Sorting both makes `git diff` on the snapshot mean "billing changed".
+    """
+    for row in rows:
+        a=row.get("attachments")
+        if isinstance(a,list): row["attachments"]=sorted(a)
+    return sorted(rows, key=lambda row: str(row.get("id") or ""))
+
+snap={r: canon(get_all(r)) for r in ("invoices","contacts","items","projects")}
 dest=os.path.join(HERE,"sources","wafeq_api_snapshot.json")
-json.dump(snap, open(dest,"w"), ensure_ascii=False)
+json.dump(snap, open(dest,"w"), ensure_ascii=False, sort_keys=True)
 print("saved", dest, "|", {k:len(v) for k,v in snap.items()})

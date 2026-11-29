@@ -1,5 +1,6 @@
 # Nasam Revenue View — weekly builder (canonical). Run from this directory: python3 build.py
 import os
+import datetime
 HERE=os.path.dirname(os.path.abspath(__file__))
 import re, csv
 from collections import defaultdict
@@ -311,6 +312,12 @@ def rate_str(ck,ch):
     return " / ".join(f"{x}%" for x in v) if v else ""
 
 wb=Workbook()
+# Pin the workbook's own created/modified stamps. openpyxl writes the wall clock into
+# docProps/core.xml, which made the committed .xlsx differ on every rebuild even when every cell
+# was identical — so `git diff` could not answer "did anything actually change this week?".
+# Pinning them to the run's read date makes the file a pure function of its inputs.
+_STAMP=datetime.datetime.strptime(mapping.AS_OF,'%Y-%m-%d')
+wb.properties.created=_STAMP; wb.properties.modified=_STAMP
 def hdr(ws,hs,r=1,widths=None):
     for i,h in enumerate(hs,1):
         c=ws.cell(row=r,column=i,value=h); c.font=HDR; c.fill=HFILL
@@ -477,6 +484,33 @@ if rev5.UNMAPPED:
     if rev5.UNMAPPED_NO_SALES:
         put(w1,r,2,f"    Also synced, no sales since: {', '.join(rev5.UNMAPPED_NO_SALES)}",BLACK)
         olvl(w1,r,1); r+=1
+
+# brands connected AFTER the window — post-window memo, never in a window total
+_NM=getattr(rev5,'NEW_MANAGED',[]); _SS=getattr(rev5,'SELF_SERVE_NOV',[])
+if _NM or _SS:
+    r+=1
+    put(w1,r,2,"CONNECTED LATE \u2014 NOT IN ANY TOTAL ON THIS SHEET",BOLD); r+=1
+    put(w1,r,2,f"{len(_NM)+len(_SS)} brands the platform syncs that this workbook does not cover, each connected "
+               f"between 26 Oct and 27 Nov 2026. Thirteen of them joined in November, after this window closed; "
+               f"all arrived with their history backfilled, so nothing they show inside the window is Nasam's. "
+               f"Bimkook is the one exception \u2014 connected 26 Oct, so 97.48 of its sales fall inside October, "
+               f"too small and too untermed to carry as a client row. Figures are each brand's own sales from "
+               f"its integration date to {mapping.AS_OF}.",BLACK)
+    put(w1,r,4+len(M),"The integration-date rule, same as Sonbol / Invita\u00b7Salla / Al-safa Care",BLACK); r+=1
+    def _pw(rows,title,note):
+        global r
+        put(w1,r,2,f"    {title}",BOLD); put(w1,r,4+len(M),note,BLACK)
+        put(w1,r,3+len(M),round(sum(g for _b,_d,g,_o in rows),2),BOLD,SAR0); olvl(w1,r,1); r+=1
+        for b,d,g,o in sorted(rows,key=lambda x:(-x[2],x[0])):
+            put(w1,r,2,f"        {b}",BLACK)
+            put(w1,r,3+len(M),round(g,2),BLACK,SAR0)
+            put(w1,r,4+len(M),f"{SRC_PLAT} \u2014 connected {d} \u00b7 {o:,} orders since",BLACK)
+            olvl(w1,r,2); r+=1
+    if _NM: _pw(_NM,"Nasam-managed (isNasamManaged on the platform)",
+                "CLIENTS. No Wafeq contact, no recorded terms \u2014 nothing to bill November on; "
+                "the December close needs a rate per channel for each")
+    if _SS: _pw(_SS,"Self-serve App Store stores (not Nasam-managed)",
+                "Not Nasam's revenue \u2014 listed so the block above is not read as all the platform syncs")
 
 LBL={'x':"Decide: ",'d':"Drafted: ",'i':"Note: "}
 for sev,b,c,txt in findings:
@@ -707,8 +741,33 @@ OUT=os.path.join(HERE,"output","Nasam_Revenue_View.xlsx")
 # Only the weekly run writes the workbook. verify.py and ad-hoc analysis import this module for its
 # client map and parsed figures; re-saving on import rewrote the committed file with fresh zip
 # timestamps and left the tree dirty with no change of content.
+def _freeze(path, stamp):
+    """Make the saved .xlsx a pure function of its inputs.
+
+    openpyxl stamps the wall clock into docProps/core.xml on every save (writer/excel.py sets
+    properties.modified during save_workbook, so setting it beforehand does not survive), and it
+    writes the current time into each zip entry's header. Both made the committed workbook differ
+    on every rebuild even when every cell was identical, which meant `git diff` could not answer
+    "did anything actually change this week?". This rewrites the archive with the modified stamp
+    and all entry timestamps pinned to the run's read date. Cells are untouched.
+    """
+    import zipfile, re
+    with zipfile.ZipFile(path) as z:
+        members=[(i, z.read(i.filename)) for i in z.infolist()]
+    iso=stamp.strftime('%Y-%m-%dT%H:%M:%SZ')
+    dt=(stamp.year, stamp.month, stamp.day, 0, 0, 0)
+    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
+        for info, data in members:
+            if info.filename=='docProps/core.xml':
+                data=re.sub(rb'(<dcterms:modified[^>]*>)[^<]*(</dcterms:modified>)',
+                            rb'\g<1>'+iso.encode()+rb'\g<2>', data)
+            ni=zipfile.ZipInfo(info.filename, date_time=dt)
+            ni.compress_type=info.compress_type; ni.external_attr=info.external_attr
+            z.writestr(ni, data)
+
 if __name__=='__main__':
     wb.save(OUT)
+    _freeze(OUT, _STAMP)
     print('SAVED', os.path.getsize(OUT), 'bytes')
 _bw=sum(v for (k,m),v in billed.items() if m in M)
 print('billed:', round(_bw,2), '| to-invoice:', round(acc_total,2), '| SaaS gross:', round(saas_total,2), '| SaaS net:', round(saas_total*(1-SALLA_SHARE),2),

@@ -21,7 +21,7 @@
 # HOW TO REFRESH (weekly run): read the newest NASAM-ORG-* invoice per client in full (billing tool,
 # document='invoices', pass the id) and copy each commission line's channel and rate plus the
 # رسوم شهرية amount into ORGS, then move AS_OF. Keys are build.py client keys.
-AS_OF = '2026-11-15'
+AS_OF = '2026-11-29'
 BILLED_MONTH = '2026-10'     # newest month with ISSUED invoices — what validate() compares against
 DRAFT_MONTH  = '2026-10'     # all five were released 8-15 Nov, none changed on release
 SOURCE = 'Nasam platform billing — NASAM-ORG-* invoice line items (October, as issued), plus the تعديل المنظمة dialog for switched-off channels'
@@ -56,6 +56,16 @@ PENDING = {
                           'No October invoice was drafted for it either',
     ('Najd', '—'):        'signed Oct 2026 (INV-000194, 3,500 setup) with no platform brand connected and no '
                           'commercial terms recorded',
+    ('Nasam — 5 new brands', '—'): 'the platform flags five brands connected 2-7 Nov 2026 as '
+                          'isNasamManaged, so they are clients: Lana Pets, عنوان القهوة, محاسن, '
+                          'The Beauty Secrets and ناتشورال تاتش. Between them they sold 3.37m SAR from '
+                          'their own integration dates to 29 Nov, mostly on Salla and Zid. None has a Wafeq '
+                          'contact, none appears in ORGS, and no commercial terms are recorded anywhere this '
+                          'repo can read — so there is no rate to bill November on. Nothing is overdue yet '
+                          '(a November month is invoiced at the start of December), but the terms have to be '
+                          'in place before that close or 3.37m of GMV is served with nothing to charge for it',
+    ('Bimkook', 'Noon'):  'isNasamManaged on the platform, connected 26 Oct 2026, 429 sold since. Carried in '
+                          'the unmapped block until 29 Nov, which was wrong. No Wafeq contact and no terms',
     ('Inivita', 'Salla'): 'connected 10 Sep 2026 and sold 215,870 in September. The September invoice has now '
                           'been ISSUED itemising Amazon, Noon and Trendyol with no Salla line, so the month is '
                           'billed and closed without it — is it 7% like Invita\'s other channels, or '
