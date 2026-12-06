@@ -23,8 +23,11 @@ TWO_M=[
 ("Reefi","Trendyol","2026-02",884.10,7),("Reefi","Trendyol","2026-03",1210.55,17),("Reefi","Trendyol","2026-04",4728.50,39),
 ("Reefi","Trendyol","2026-05",6300.00,57),("Reefi","Trendyol","2026-06",2931.00,23),
 ]
-# Sonbol Salla from its integration date (13 Aug 2026), by month — refreshed 29 Nov 2026.
-# October was restated down this week, 459,038.29 / 1093 -> 458,243.01 / 1090 (three orders, 795.28).
-# October is a closed, invoiced month; see rev5.RESTATED for what a restatement does and does not
-# mean. Sonbol is commissioned at 2%, so 15.91 of commission sits on GMV no longer reported.
-SONBOL_FROM_INTEGRATION={"2026-08":(556932.30,2173),"2026-09":(672806.96,2571),"2026-10":(458243.01,1090)}
+# Sonbol SALLA ONLY, from its integration date (13 Aug 2026), by month — refreshed 6 Dec 2026.
+# SALLA ONLY is new and matters. Until this run the query behind this dict had no channel filter,
+# so October carried 458,243.01 for every channel Sonbol sells on, labelled 'Salla', and build.py
+# skipped Sonbol's real rows to avoid double counting. The platform has now split the channels out
+# of the Salla rollup, so Salla alone is 440,150.38 and Namshi / Noon / Trendyol / Amazon / Mahally
+# live in rev5.REV_ACT. Total October GMV is unchanged at 458,243.01. Refresh with the channel
+# filter in place: WHERE brandName='Sonbol' AND channelName='Salla' AND date >= '2026-08-13'.
+SONBOL_FROM_INTEGRATION={"2026-08":(556932.30,2173),"2026-09":(672806.96,2571),"2026-10":(440150.38,1008),"2026-11":(1309971.43,2782)}

@@ -21,10 +21,10 @@
 # HOW TO REFRESH (weekly run): read the newest NASAM-ORG-* invoice per client in full (billing tool,
 # document='invoices', pass the id) and copy each commission line's channel and rate plus the
 # رسوم شهرية amount into ORGS, then move AS_OF. Keys are build.py client keys.
-AS_OF = '2026-11-29'
+AS_OF = '2026-12-06'
 BILLED_MONTH = '2026-10'     # newest month with ISSUED invoices — what validate() compares against
-DRAFT_MONTH  = '2026-10'     # all five were released 8-15 Nov, none changed on release
-SOURCE = 'Nasam platform billing — NASAM-ORG-* invoice line items (October, as issued), plus the تعديل المنظمة dialog for switched-off channels'
+DRAFT_MONTH  = '2026-11'     # five November drafts created 3 Dec, none released yet
+SOURCE = 'Nasam platform billing — NASAM-ORG-* invoice line items (October as issued, November as drafted), plus the تعديل المنظمة dialog for switched-off channels'
 
 ORGS = {
     'Alfaris Group': dict(on={'Trendyol': 6.0, 'Noon': 6.0, 'Amazon Retail': 6.0}, off=['Salla'],
@@ -56,21 +56,26 @@ PENDING = {
                           'No October invoice was drafted for it either',
     ('Najd', '—'):        'signed Oct 2026 (INV-000194, 3,500 setup) with no platform brand connected and no '
                           'commercial terms recorded',
-    ('Nasam — 5 new brands', '—'): 'the platform flags five brands connected 2-7 Nov 2026 as '
-                          'isNasamManaged, so they are clients: Lana Pets, عنوان القهوة, محاسن, '
-                          'The Beauty Secrets and ناتشورال تاتش. Between them they sold 3.37m SAR from '
-                          'their own integration dates to 29 Nov, mostly on Salla and Zid. None has a Wafeq '
-                          'contact, none appears in ORGS, and no commercial terms are recorded anywhere this '
-                          'repo can read — so there is no rate to bill November on. Nothing is overdue yet '
-                          '(a November month is invoiced at the start of December), but the terms have to be '
-                          'in place before that close or 3.37m of GMV is served with nothing to charge for it',
+    ('Nasam — 5 new brands', '—'): 'Lana Pets, عنوان القهوة, محاسن, The Beauty Secrets and '
+                          'ناتشورال تاتش are isNasamManaged, connected 2-7 Nov, and sold 3,748,346.05 SAR in November from their own integration dates. '
+                          'The platform drafted NOTHING for any of them. The onboarding tracker says why and '
+                          'it is not an oversight: they are mid-onboarding — two at "6. Operations", two at '
+                          '"5. Prices and go-live", Lana Pets still at "2. Kickoff prep" after 46 days — so no '
+                          'contract, no Wafeq contact and no rate exist yet. The exposure is that the stores '
+                          'are already trading at full volume while the terms are not agreed, and every month '
+                          'that passes is a month harder to charge for retrospectively',
+    ('Nasam — Mahally / Mazeed', '—'): 'two channels appear in November that no mapping covers: Mahally '
+                          '(Invita, Lana Pets, Sonbol, SONDOS — 9,733.11) and Mazeed (عنوان القهوة, '
+                          'ناتشورال تاتش — 2,626.86). Small, but no rate is set either way and none was billed',
     ('Bimkook', 'Noon'):  'isNasamManaged on the platform, connected 26 Oct 2026, 429 sold since. Carried in '
                           'the unmapped block until 29 Nov, which was wrong. No Wafeq contact and no terms',
     ('Inivita', 'Salla'): 'connected 10 Sep 2026 and sold 215,870 in September. The September invoice has now '
                           'been ISSUED itemising Amazon, Noon and Trendyol with no Salla line, so the month is '
                           'billed and closed without it — is it 7% like Invita\'s other channels, or '
                           'no-commission like the other Salla stores? October has now been issued the same '
-                          'way — a third closed month billed without it.',
+                          'way, and so has November\'s draft — a FOURTH closed month billed without it. Cumulatively '
+                          'Sep 215,869.85 + Oct 76,334.99 + Nov 33,286.75 = 325,491.59 of Salla sales have been '
+                          'billed with no commission line; at Invita\'s own 7% that is 22,784.41 never charged.',
 }
 
 # Channels Nasam bills BY HAND in Wafeq that the platform's own invoices never produce. This is not
@@ -81,7 +86,30 @@ PLATFORM_GAP = {}   # Ninja Retail was the only entry; the platform billed it on
 # What the platform DRAFTED for September (created 3 Oct, status DRAFT — not billed until released).
 # Recorded here because a draft states the platform's intent for the closing month before the ledger
 # does, and two of these change standing answers. Totals are the drafted invoice totals.
-DRAFTED = {}   # October's five were all released 8-15 Nov, none changed on release
+DRAFTED = {
+    'Dar Sonbol':   dict(total=9337.00, fee=5000.0,
+        note="NASAM-ORG-86-11-2026. THE FEE HAS MOVED: 5,000 drafted, against the 4,166 Tarik "
+             "confirmed on 10 Nov and said was not to be changed. ORGS still carries 4,166 and this "
+             "run has NOT changed it — a draft is not an agreement, and the instruction was explicit. "
+             "Tarik to confirm which figure is right before release. The rest ties: 2% on Trendyol "
+             "(663 orders, 3,104.72), Namshi (288, 1,204.40), Noon (2, 8.14), Amazon (4, 19.74), and "
+             "no Salla line, correct for بلا عمولة. Namshi's commission is posted to the نون revenue "
+             "account, which mis-states the by-channel split but not the total"),
+    'Inivita':      dict(total=5382.26, fee=1500.0,
+        note="NASAM-ORG-3-11-2026. Fee and the three 7% lines all tie exactly to the platform's own "
+             "GMV (Trendyol 7,966.34, Amazon 30,061.73, Noon 17,432.86). STILL NO SALLA LINE — a "
+             "fourth closed month billed without it (Q9)"),
+    'Alfaris Group':dict(total=3436.30, fee=2500.0,
+        note="NASAM-ORG-6-11-2026. Fee 2,500 plus ten Amazon Retail PO lines at 6% (413.02) and 6% "
+             "on Noon and Trendyol. No Salla line, correct — SONDOS's 376,993 on Salla earns nothing "
+             "by agreement"),
+    'Wadi Halfa':   dict(total=771.00, fee=0.0,
+        note="NASAM-ORG-70-11-2026. Twelve retail PO lines at 4% and still no monthly fee (Q14). "
+             "Every PO on it was delivered 7-28 Sep: 19,275.28 x 4% = 771.01, which pins the retail "
+             "lag at exactly two months (Q11)"),
+    'Nokush':       dict(total=98.52, fee=0.0,
+        note="NASAM-ORG-4-11-2026. Three channels at 7%, no fee"),
+}
 
 
 def rate(client, channel):

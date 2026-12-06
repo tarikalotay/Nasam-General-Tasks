@@ -1,4 +1,4 @@
-# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 29 Nov 2026.
+# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 6 Dec 2026 (November close).
 # Q2 is closed: the view now exposes requestedValue / acceptedValue / receivedValue alongside the
 # three stages and an `outcome` label, so the closed-PO CSV export is retired. Retail commission is
 # charged on RECEIVED value, so receivedValue is the base.
@@ -14,7 +14,16 @@
 # Marah · Amazon Retail October was restated down this week, 5,626.10 -> 5,593.10 (33.00, i.e.
 # 1.98 of commission at 6%) — a closed PO's received value moved after the month was billed. The
 # same caution as rev5.RESTATED applies: the issued invoice is what is contractually true.
-# The four 2026-11 rows are post-window and build.py gates them out. Both of Wadi Halfa's November
+# THE RETAIL BILLING LAG IS EXACTLY TWO MONTHS, and that is now proven, not inferred (Q11).
+# An invoice dated month N bills the POs DELIVERED in month N-2:
+#   Wadi Halfa's October invoice  (NASAM-ORG-70-10-2026, 495.48) = August   12,387.02 x 4% = 495.48
+#   Wadi Halfa's November draft   (NASAM-ORG-70-11-2026, 771.00) = September 19,275.28 x 4% = 771.01
+# Both to the halala, and every PO named on the November draft was delivered 7-28 Sep. So the
+# standing retail 'net to invoice' is a timing lag, not under-billing: month N-1's deliveries are
+# always still unbilled at the close. Alfaris is close but not exact - its ten November lines come
+# to 413.02, a base of 6,883.67 against 7,309.00 of September deliveries, so one PO of about 425
+# is not on the draft; worth a look but immaterial.
+# The 2026-11 rows are the closing month and are now IN the window. Both of Wadi Halfa's November
 # rows are 0.00 across 14 closed POs — nothing received, so nothing billable, which is a real
 # outcome and not a missing stage (receivedValue is 0, not null).
 # (brand, channel, ym, received_sar)
@@ -50,8 +59,8 @@ PO_CLOSED=[
 ("Wadi Halfa","Ninja Retail","2026-08",9120.70),
 ("Wadi Halfa","Ninja Retail","2026-09",13231.84),
 ("Wadi Halfa","Ninja Retail","2026-10",1487.00),
-("Marah","Amazon Retail","2026-11",3310.20),
-("SONDOS","Amazon Retail","2026-11",1867.90),
+("Marah","Amazon Retail","2026-11",6431.00),
+("SONDOS","Amazon Retail","2026-11",2651.80),
 ("Wadi Halfa","Amazon Retail","2026-11",0.00),
 ("Wadi Halfa","Ninja Retail","2026-11",0.00),
 ]

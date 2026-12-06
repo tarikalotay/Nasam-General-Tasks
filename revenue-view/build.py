@@ -17,7 +17,7 @@ SALES_F=PatternFill("solid",fgColor="E9F1F9"); BILLED_F=PatternFill("solid",fgCo
 SALLA_SHARE=0.15
 SAR='#,##0.00;(#,##0.00);-'; SAR0='#,##0;(#,##0);-'
 CUT='2025-11'
-M=[f"20{y}-{m:02d}" for y,m in [(25,11),(25,12)]+[(26,i) for i in range(1,11)]]
+M=[f"20{y}-{m:02d}" for y,m in [(25,11),(25,12)]+[(26,i) for i in range(1,12)]]
 MNAMES={1:'Jan',2:'Feb',3:'Mar',4:'Apr',5:'May',6:'Jun',7:'Jul',8:'Aug',9:'Sep',10:'Oct',11:'Nov',12:'Dec'}
 def mlbl(m): return f"{MNAMES[int(m[5:7])]} {m[:4]}"
 ML=[mlbl(m) for m in M]
@@ -46,7 +46,22 @@ CL=[
  ("House Mart",["شركة الريادية الابتكارية للتجارة"],"Churned","2026-04",[]),
  ("Al Safa",["مستودع الصفا للأدوية المحدودة"],"Active","",["Al-safa Care"]),
  ("Najd",["شركة نجد العذية للعطورات"],"Active","",[]),
+ # Flagged isNasamManaged by the platform and trading in November, but mid-onboarding: no contract,
+ # no Wafeq contact and no rate. Carried as clients so their GMV is visible with nothing earned on
+ # it, rather than hidden in a memo. The client key is the brand name — there is no company name to
+ # use until a contract exists.
+ ("Lana Pets",[],"Active","",["Lana Pets"]),
+ ("Coffee Address",[],"Active","",["عنوان القهوة"]),
+ ("Mahasen",[],"Active","",["محاسن"]),
+ ("The Beauty Secrets",[],"Active","",["The Beauty Secrets"]),
+ ("Natural Touch",[],"Active","",["ناتشورال تاتش"]),
+ ("Bimkook",[],"Active","",["Bimkook"]),
 ]
+# Mid-onboarding, from the Drive onboarding master tracker read 6 Dec 2026: stage, days in
+# onboarding and percent complete. These clients have GMV and no terms.
+ONBOARDING={"Lana Pets":("2. Kickoff prep",46,30),"Coffee Address":("5. Prices and go-live",12,70),
+            "Mahasen":("5. Prices and go-live",12,70),"The Beauty Secrets":("6. Operations",12,67),
+            "Natural Touch":("6. Operations",5,67),"Bimkook":("2. Kickoff prep",47,35)}
 # Two clients signed in October, the first since the churn began in February:
 #   Al Safa  — INV-000193 (5,499 setup, 13 Oct) and INV00194 (2,990 Salla subscription, 22 Oct).
 #              Its store Al-safa Care was connected on 20 Oct; only GMV from that date is Nasam's.
@@ -66,6 +81,9 @@ DISP={SONBOL:"Sonbol (سنبل)",SONBOL_OLD:"Sonbol (سنبل)"}
 def disp(b): return DISP.get(b,b)
 def clabel(k,chn):
     if chn: return f"{k}  (churned {chn})"
+    if k in ONBOARDING:
+        st,days,pct=ONBOARDING[k]
+        return f"{k}  (onboarding — {st}, day {days}, {pct}%)"
     if k in NEW_CLIENT: return f"{k}  (new — first invoice {mlbl(NEW_CLIENT[k])})"
     return k
 def ckey(contact):
@@ -268,7 +286,10 @@ def covered(b,ym):
     if chn and ym>chn: return False
     return True
 for b,c,ym,g,o in rev5.REV_ACT:
-    if b==SONBOL: continue
+    # Sonbol's SALLA rows only are skipped — Salla comes from add6.SONBOL_FROM_INTEGRATION, counted
+    # from the 13 Aug integration. Its other channels used to be skipped with it, which meant the
+    # Namshi and Trendyol commission the platform bills had its GMV shown on no sheet.
+    if b==SONBOL and c=="Salla": continue
     if covered(b,ym): gmv[(b,c,ym)]+=g; gmv_src[(b,c)]=SRC_PLAT
 for b,c,ym,o,g in old_gmv.OLD_M:
     if covered(b,ym): gmv[(b,c,ym)]+=g; gmv_src[(b,c)]=SRC_PLAT
@@ -278,6 +299,10 @@ for _m,(_g,_o) in add6.SONBOL_FROM_INTEGRATION.items(): gmv[(SONBOL,"Salla",_m)]
 for _m,(_g,_o) in rev5.AL_SAFA_FROM_INTEGRATION.items(): gmv[("Al-safa Care","Salla",_m)]=_g
 gmv_src[("Al-safa Care","Salla")]=SRC_PLAT+" (from 20 Oct 2026)"
 gmv_src[(SONBOL,"Salla")]=SRC_PLAT+" (from 13 Aug 2026)"
+for b,c,ym,g,o in getattr(rev5,'NEW_MANAGED_ROWS',[]):
+    if covered(b,ym):
+        gmv[(b,c,ym)]+=g
+        gmv_src[(b,c)]=SRC_PLAT+f" (from {rev5.NEW_MANAGED_FROM.get(b,'integration')})"
 
 CH_PLAT={'Amazon':['Amazon'],'Trendyol':['Trendyol'],'Salla':['Salla'],'Noon':['Noon'],'Namshi':['Namshi'],
          'Quick-commerce':['Jahez','Hungerstation','NoonFood'],'Amazon Retail':[],'Other':[]}
@@ -486,7 +511,7 @@ if rev5.UNMAPPED:
         olvl(w1,r,1); r+=1
 
 # brands connected AFTER the window — post-window memo, never in a window total
-_NM=getattr(rev5,'NEW_MANAGED',[]); _SS=getattr(rev5,'SELF_SERVE_NOV',[])
+_NM=[]; _SS=getattr(rev5,'SELF_SERVE_NOV',[])
 if _NM or _SS:
     r+=1
     put(w1,r,2,"CONNECTED LATE \u2014 NOT IN ANY TOTAL ON THIS SHEET",BOLD); r+=1

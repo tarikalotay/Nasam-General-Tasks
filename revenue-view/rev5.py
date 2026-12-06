@@ -1,4 +1,4 @@
-# Platform GMV, active brands — mcp_read.revenue pull 29 Nov 2026: (brand, channel, ym, gmv, orders)
+# Platform GMV, active brands — mcp_read.revenue pull 6 Dec 2026 (November close): (brand, channel, ym, gmv, orders)
 # WHICH BRANDS ARE NASAM'S: mcp_read.brands carries an isNasamManaged flag. It is the platform's own
 # answer and it settles a question this file used to guess at. Read it every run:
 #   SELECT id,"brandName","isActive","isNasamManaged" FROM mcp_read.brands   (includeInactive:true)
@@ -181,6 +181,38 @@ REV_ACT=[
 ("Wadi Halfa","Trendyol","2026-06",366.25,2),
 ("Wadi Halfa","Trendyol","2026-07",1200.15,7),
 ("Wadi Halfa","Trendyol","2026-08",180.15,1),
+# --- November 2026, the month closed by this run (pull 6 Dec 2026) ---
+("Arabesque","Trendyol","2026-11",734.05,6),
+("Invita","Amazon","2026-11",30061.73,206),
+("Invita","Mahally","2026-11",165.00,1),
+("Invita","Noon","2026-11",17432.86,126),
+("Invita","Salla","2026-11",33286.75,212),
+("Invita","Trendyol","2026-11",7966.34,43),
+("Marah","Salla","2026-11",4610.85,17),
+("Marah","Trendyol","2026-11",5897.78,90),
+("Nokush","Jahez","2026-11",404.20,2),
+("Nokush","Salla","2026-11",912.30,5),
+("Sense","Salla","2026-11",1155.95,7),
+("Sense","Trendyol","2026-11",932.11,14),
+("SONDOS","Mahally","2026-11",1395.98,8),
+("SONDOS","Noon","2026-11",98.00,2),
+("SONDOS","Salla","2026-11",376993.23,2112),
+("SONDOS","Trendyol","2026-11",1059.42,15),
+# SONBOL's NON-SALLA channels. Until this run build.py skipped every Sonbol row and injected only
+# add6.SONBOL_FROM_INTEGRATION as "Salla", so these channels were BILLED with their GMV shown
+# nowhere — Sonbol's October invoice charged 2% on Namshi and Trendyol that no sheet displayed.
+# They are safe to add because the platform has just split them OUT of the Salla rollup: Sonbol's
+# October Salla reading fell 458,243.01 -> 440,150.38, i.e. by 18,092.63, which is exactly
+# Namshi 7,196.40 + Noon 53.40 + Trendyol 10,842.83. Total October GMV is unchanged; only the
+# channel split is corrected. Every month here is after the 13 Aug 2026 integration.
+("Sonbol","Namshi","2026-10",7196.40,38),
+("Sonbol","Noon","2026-10",53.40,1),
+("Sonbol","Trendyol","2026-10",10842.83,43),
+("Sonbol","Amazon","2026-11",986.90,4),
+("Sonbol","Mahally","2026-11",170.09,1),
+("Sonbol","Namshi","2026-11",57869.20,282),
+("Sonbol","Noon","2026-11",406.80,2),
+("Sonbol","Trendyol","2026-11",146237.55,643),
 ]
 # A CLOSED MONTH'S GMV CAN MOVE AFTER IT WAS BILLED. In the week to 29 Nov the rollup for
 # Nokush · Salla fell in two months that were invoiced and paid a year ago:
@@ -196,12 +228,17 @@ REV_ACT=[
 # never agreed for old months, and both drift. What is contractually true is the issued invoice,
 # which build.py reads from Wafeq and which did not change. The mapping check is unaffected: it
 # only ever compares the newest closed month (mapping.BILLED_MONTH), where the drift is slight.
-RESTATED=[("Nokush","Salla","2025-11",777.45,356.41),("Nokush","Salla","2025-12",2172.19,1022.55)]
+RESTATED=[("Nokush","Salla","2025-11",777.45,356.41),("Nokush","Salla","2025-12",2172.19,1022.55),
+# Sonbol October, twice: 459,038.29 (22 Nov) -> 458,243.01 (29 Nov) -> 440,150.38 (6 Dec). The
+# second move is not a restatement of value but a CHANNEL SPLIT (see the Sonbol rows above):
+# total October GMV is unchanged, the other channels simply left the Salla rollup.
+("Sonbol","Salla","2026-10",459038.29,440150.38)]
 
 # Invita - Salla from its integration date (10 Sep 2026), for the run that first reports September.
 INVITA_SALLA_FROM_INTEGRATION=(215869.85, 1449)   # 10-30 Sep 2026
 # Al-safa Care - Salla from its integration date (20 Oct 2026), by month. build.py injects it.
-AL_SAFA_FROM_INTEGRATION={"2026-10":(9428.84,36)}
+AL_SAFA_FROM_INTEGRATION={"2026-10":(9428.84,36),"2026-11":(62966.21,143)}   # Salla only; Noon and
+# Trendyol are in REV_ACT above from November. Al Safa still has NO invoice of any kind (Q16).
 
 # Brands the PLATFORM syncs that this workbook does NOT cover, with the GMV earned from each one's
 # own integration date (everything before that is backfill and is not Nasam's to show).
@@ -238,18 +275,39 @@ UNMAPPED_FROZEN={"RIWAQ":"2026-11-22"}   # deactivated: figures above are the la
 # Nov 2025, محاسن 5.46m on Zid in September, and folding any of it in would overstate the window by
 # millions. Figures below are from each brand's own integration date to 29 Nov 2026.
 #
-# NEW_MANAGED — isNasamManaged=TRUE. These are clients. None has a Wafeq contact yet and none has
-# been invoiced: the first org invoice for a November month is cut at the start of December, so
-# nothing is overdue. Their commercial terms are not recorded anywhere this repo can read, which
-# makes them the December close's first job. (brand, integrated_on, gmv_from_integration, orders)
-NEW_MANAGED=[
-("Lana Pets","2026-11-02",993604.50,3104),
-("عنوان القهوة","2026-11-05",802558.27,9417),
-("محاسن","2026-11-05",1065281.98,4187),
-("The Beauty Secrets","2026-11-05",269451.30,1480),
-("ناتشورال تاتش","2026-11-07",243602.21,1307),
-("Bimkook","2026-10-26",428.91,9),
+# NEW_MANAGED_ROWS — isNasamManaged=TRUE, each brand counted FROM ITS OWN INTEGRATION DATE only.
+# November is now a closed month inside the window, so these are no longer a post-window memo: they
+# are managed brands with real in-window GMV and, so far, no revenue at all. build.py injects them
+# and they appear in Managed FAM GMV with nothing commissioned, which is the honest picture.
+# They are NOT a billing oversight. The onboarding master tracker (Drive, rewritten twice a working
+# day) puts them mid-onboarding: The Beauty Secrets and ناتشورال تاتش at "6. Operations",
+# عنوان القهوة and محاسن at "5. Prices and go-live", Lana Pets still at "2. Kickoff prep" after
+# 46 days. No contract, no Wafeq contact, no rate. The stores are trading at full volume while the
+# terms are unagreed. (brand, channel, ym, gmv_from_integration, orders)
+NEW_MANAGED_ROWS=[
+("Lana Pets","Amazon","2026-11",1343.48,6),
+("Lana Pets","Mahally","2026-11",8002.04,20),
+("Lana Pets","Noon","2026-11",2825.48,20),
+("Lana Pets","Salla","2026-11",1058527.70,3233),
+("Lana Pets","Trendyol","2026-11",14770.14,90),
+("The Beauty Secrets","Amazon","2026-11",499.97,5),
+("The Beauty Secrets","Trendyol","2026-11",650.10,9),
+("The Beauty Secrets","Zid","2026-11",288571.85,1578),
+("عنوان القهوة","Mazeed","2026-11",2485.75,34),
+("عنوان القهوة","Trendyol","2026-11",13694.62,303),
+("عنوان القهوة","Zid","2026-11",896841.72,10292),
+("محاسن","Trendyol","2026-11",304.20,1),
+("محاسن","Zid","2026-11",1190058.21,4685),
+("ناتشورال تاتش","Amazon","2026-11",5059.41,51),
+("ناتشورال تاتش","Mazeed","2026-11",141.11,1),
+("ناتشورال تاتش","Trendyol","2026-11",510.85,4),
+("ناتشورال تاتش","Zid","2026-11",264059.42,1383),
+("Bimkook","Noon","2026-10",97.48,2),
+("Bimkook","Noon","2026-11",331.43,7),
 ]
+NEW_MANAGED_FROM={"Lana Pets":"2026-11-02","The Beauty Secrets":"2026-11-05","عنوان القهوة":"2026-11-05",
+                  "محاسن":"2026-11-05","ناتشورال تاتش":"2026-11-07","Bimkook":"2026-10-26"}
+
 # SELF_SERVE_NOV — isNasamManaged=FALSE. App Store stores that joined in November; recorded so the
 # unmapped block is not read as the whole of what the platform syncs. Not Nasam's revenue.
 SELF_SERVE_NOV=[
