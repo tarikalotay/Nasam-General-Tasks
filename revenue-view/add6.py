@@ -23,7 +23,7 @@ TWO_M=[
 ("Reefi","Trendyol","2026-02",884.10,7),("Reefi","Trendyol","2026-03",1210.55,17),("Reefi","Trendyol","2026-04",4728.50,39),
 ("Reefi","Trendyol","2026-05",6300.00,57),("Reefi","Trendyol","2026-06",2931.00,23),
 ]
-# Sonbol SALLA ONLY, from its integration date (13 Aug 2026), by month — refreshed 6 Dec 2026.
+# Sonbol SALLA ONLY, from its integration date (13 Aug 2026), by month — refreshed 13 Dec 2026 (both months unchanged).
 # SALLA ONLY is new and matters. Until this run the query behind this dict had no channel filter,
 # so October carried 458,243.01 for every channel Sonbol sells on, labelled 'Salla', and build.py
 # skipped Sonbol's real rows to avoid double counting. The platform has now split the channels out

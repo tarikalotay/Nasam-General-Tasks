@@ -50,7 +50,8 @@ CL=[
  # no Wafeq contact and no rate. Carried as clients so their GMV is visible with nothing earned on
  # it, rather than hidden in a memo. The client key is the brand name — there is no company name to
  # use until a contract exists.
- ("Lana Pets",[],"Active","",["Lana Pets"]),
+ ("Lana Pets",["شركة لانا للتجارة"],"Active","",["Lana Pets"]),
+ ("Alwaal",["شركة الوعل البري لتقديم المشروبات"],"Active","",["الوعل Alwaal"]),
  ("Coffee Address",[],"Active","",["عنوان القهوة"]),
  ("Mahasen",[],"Active","",["محاسن"]),
  ("The Beauty Secrets",[],"Active","",["The Beauty Secrets"]),
@@ -59,7 +60,7 @@ CL=[
 ]
 # Mid-onboarding, from the Drive onboarding master tracker read 6 Dec 2026: stage, days in
 # onboarding and percent complete. These clients have GMV and no terms.
-ONBOARDING={"Lana Pets":("2. Kickoff prep",46,30),"Coffee Address":("5. Prices and go-live",12,70),
+ONBOARDING={"Coffee Address":("5. Prices and go-live",12,70),
             "Mahasen":("5. Prices and go-live",12,70),"The Beauty Secrets":("6. Operations",12,67),
             "Natural Touch":("6. Operations",5,67),"Bimkook":("2. Kickoff prep",47,35)}
 # Two clients signed in October, the first since the churn began in February:
@@ -67,8 +68,17 @@ ONBOARDING={"Lana Pets":("2. Kickoff prep",46,30),"Coffee Address":("5. Prices a
 #              Its store Al-safa Care was connected on 20 Oct; only GMV from that date is Nasam's.
 #   Najd     — INV-000194 (3,500 setup, 25 Oct). No platform brand connected yet.
 # Neither has commercial terms recorded in mapping.py, so neither can be commission-checked.
-NEW_CLIENT={"Al Safa":"2026-10","Najd":"2026-10"}
-EXCL_CONTACT={"Cloud Shelf":"x","مؤسسة قيادة آمنة للتجارة":"x"}
+NEW_CLIENT={"Al Safa":"2026-10","Najd":"2026-10","Lana Pets":"2026-11","Alwaal":"2026-11"}
+# Contacts whose invoices are NOT client revenue. The third is new and is a judgement call, not a
+# pass-through: INV-000195 (1,422.27, "اشتراك سلة", PAID, 1 Nov 2026) is raised on Salla itself, and
+# a new Wafeq project named "Salla" appeared in the same week. The likely reading is that Nasam's
+# Salla Partners revenue now arrives as a Wafeq invoice instead of only as the quarterly PDF export
+# behind SAAS_SUBS. If that is right, booking it as client revenue would DOUBLE COUNT against the
+# SaaS net already in TOTAL (2,081.22 in the window), so it is excluded here and raised as Q26
+# instead of being quietly counted. The 1,422.27 is real cash either way — it is the attribution
+# that is unresolved, and the answer decides whether SAAS_SUBS and its 119-day-old export retire.
+EXCL_CONTACT={"Cloud Shelf":"x","مؤسسة قيادة آمنة للتجارة":"x",
+              "شركة منصة سلة للاتصالات وتقنية المعلومات (شخص واحد)":"x"}
 C2K={}
 for k,cons,*_ in CL:
     for c in cons: C2K[c]=k

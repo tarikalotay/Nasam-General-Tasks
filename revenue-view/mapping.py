@@ -21,10 +21,10 @@
 # HOW TO REFRESH (weekly run): read the newest NASAM-ORG-* invoice per client in full (billing tool,
 # document='invoices', pass the id) and copy each commission line's channel and rate plus the
 # رسوم شهرية amount into ORGS, then move AS_OF. Keys are build.py client keys.
-AS_OF = '2026-12-06'
-BILLED_MONTH = '2026-10'     # newest month with ISSUED invoices — what validate() compares against
-DRAFT_MONTH  = '2026-11'     # five November drafts created 3 Dec, none released yet
-SOURCE = 'Nasam platform billing — NASAM-ORG-* invoice line items (October as issued, November as drafted), plus the تعديل المنظمة dialog for switched-off channels'
+AS_OF = '2026-12-13'
+BILLED_MONTH = '2026-11'     # newest month with ISSUED invoices — what validate() compares against
+DRAFT_MONTH  = '2026-11'     # November is now ISSUED; nothing is in draft
+SOURCE = 'Nasam platform billing — NASAM-ORG-* invoice line items (November as issued), plus the تعديل المنظمة dialog for switched-off channels'
 
 ORGS = {
     'Alfaris Group': dict(on={'Trendyol': 6.0, 'Noon': 6.0, 'Amazon Retail': 6.0}, off=['Salla'],
@@ -38,9 +38,33 @@ ORGS = {
                               'in Oct, after being dropped on release in Aug and Sep, so 0 is what this client pays'),
     # Dar Sonbol has never been invoiced a fee or any commission: its only document is INV-000159
     # (4,000 setup, Jun 2026). The organization record carries 8,000/mo, which no invoice has used.
+    'Al Safa':       dict(on={'Noon': 4.0, 'Trendyol': 4.0}, off=['Salla'], fee=2500.0, fee_from='2026-11',
+                          src='NASAM-ORG-114-11-2026, its FIRST commission invoice (2,646.73) — answers Q16. '
+                              'Fee 2,500 plus 4% on Noon (131.41 on 3,285.29) and Trendyol (15.32 on 382.95), '
+                              'both tying exactly to the platform. No Salla line, so its own store is '
+                              'بلا عمولة: 62,966.21 of November Salla sales earn nothing beyond the fee'),
+    'Lana Pets':     dict(on={'Amazon': 2.0, 'Noon': 2.0, 'Trendyol': 2.0}, off=['Salla'], fee=933.33,
+                          fee_from='2026-11',
+                          src='NASAM-ORG-123-11-2026, its first invoice (1,312.11). 2% on Amazon (26.87 on '
+                              '1,343.48), Noon (56.51 on 2,825.48) and Trendyol (295.40 on 14,770.14), each '
+                              'exact. CAUTION: the 933.33 fee is a PART MONTH — the store was connected 2 Nov '
+                              'and the standing monthly fee is not stated on the invoice, so this figure is '
+                              'right for November and probably wrong from December. No Salla line, so the '
+                              '1,058,527.70 its own store sold in November earns nothing: Nasam billed 1,312.11 '
+                              'on 1,085,468.84 of GMV, which is 0.12%'),
+    'Alwaal':        dict(on={}, off=['Salla'], fee=1500.0, fee_from='2026-11',
+                          src='NASAM-ORG-147-11-2026 (1,500.00), a monthly fee and nothing else — no commission '
+                              'line on any channel. Integrated 25 Nov; 32,072.89 of Salla sales since'),
     'Dar Sonbol':    dict(on={'Trendyol': 2.0, 'Noon': 2.0, 'Namshi': 2.0}, off=['Salla'],
                           fee=4166.0, fee_from='2026-10',
-                          src='fee 4,166.00/mo CONFIRMED by Tarik 10 Nov 2026 — that is the agreed figure, not '
+                          src='CONFLICT, UNRESOLVED: the ISSUED November invoice (NASAM-ORG-86-11-2026, SENT) bills a '
+                              'رسوم شهرية line of 5,000.00, not 4,166. The draft said 5,000 too and it was '
+                              'released unchanged — the 481.59 the total fell on release came entirely '
+                              'from commission recalculation (Trendyol 663->610 orders, Namshi 288->269). '
+                              'This dict is deliberately LEFT at 4,166 because that is what Tarik '
+                              'confirmed and told us not to change; the check therefore reports the '
+                              'mismatch every run until he settles it. Original note follows. '
+                              'fee 4,166.00/mo CONFIRMED by Tarik 10 Nov 2026 — that is the agreed figure, not '
                               'the 8,000 the organization dialog showed in September nor the 5,000 on the rate '
                               'card, and it is not to be changed. It runs from October, the first month billed: '
                               'September\'s 8,000 invoice was deleted rather than released. NASAM-ORG-86-10-2026 '
@@ -50,17 +74,15 @@ ORGS = {
 # Channels that started selling too recently for the platform to have billed them yet. Each needs a
 # decision before its first full month closes, which is what validate() reports.
 PENDING = {
-    ('Al Safa', 'Salla'): 'signed Oct 2026 — two invoices (5,499 setup, 2,990 Salla subscription) and a store '
-                          'connected 20 Oct that sold 9,429 since, but no commercial terms recorded: no rate '
-                          'per channel and no monthly fee, so nothing to check its first commission month against. '
-                          'No October invoice was drafted for it either',
     ('Najd', '—'):        'signed Oct 2026 (INV-000194, 3,500 setup) with no platform brand connected and no '
                           'commercial terms recorded',
-    ('Nasam — 5 new brands', '—'): 'Lana Pets, عنوان القهوة, محاسن, The Beauty Secrets and '
-                          'ناتشورال تاتش are isNasamManaged, connected 2-7 Nov, and sold 3,748,346.05 SAR in November from their own integration dates. '
-                          'The platform drafted NOTHING for any of them. The onboarding tracker says why and '
+    ('Nasam — 4 new brands', '—'): 'Lana Pets now has terms and an invoice, which leaves عنوان القهوة, محاسن, The Beauty Secrets and '
+                          'ناتشورال تاتش. All four are isNasamManaged, connected 5-7 Nov, and sold 2,662,877.21 SAR in November between them from their own integration dates (3,748,346.05 before Lana Pets was contracted). '
+                          'The platform has billed NOTHING for any of them. The onboarding tracker says why and '
                           'it is not an oversight: they are mid-onboarding — two at "6. Operations", two at '
-                          '"5. Prices and go-live", Lana Pets still at "2. Kickoff prep" after 46 days — so no '
+                          '"5. Prices and go-live". Lana Pets shows the gap can close fast — it went from '
+                          '"2. Kickoff prep" to contracted and invoiced inside a week — but for these four '
+                          'there is still no '
                           'contract, no Wafeq contact and no rate exist yet. The exposure is that the stores '
                           'are already trading at full volume while the terms are not agreed, and every month '
                           'that passes is a month harder to charge for retrospectively',
@@ -73,7 +95,7 @@ PENDING = {
                           'been ISSUED itemising Amazon, Noon and Trendyol with no Salla line, so the month is '
                           'billed and closed without it — is it 7% like Invita\'s other channels, or '
                           'no-commission like the other Salla stores? October has now been issued the same '
-                          'way, and so has November\'s draft — a FOURTH closed month billed without it. Cumulatively '
+                          'way, and so has November\'s ISSUED invoice — a FOURTH closed month billed without it. Cumulatively '
                           'Sep 215,869.85 + Oct 76,334.99 + Nov 33,286.75 = 325,491.59 of Salla sales have been '
                           'billed with no commission line; at Invita\'s own 7% that is 22,784.41 never charged.',
 }
@@ -86,29 +108,31 @@ PLATFORM_GAP = {}   # Ninja Retail was the only entry; the platform billed it on
 # What the platform DRAFTED for September (created 3 Oct, status DRAFT — not billed until released).
 # Recorded here because a draft states the platform's intent for the closing month before the ledger
 # does, and two of these change standing answers. Totals are the drafted invoice totals.
-DRAFTED = {
-    'Dar Sonbol':   dict(total=9337.00, fee=5000.0,
-        note="NASAM-ORG-86-11-2026. THE FEE HAS MOVED: 5,000 drafted, against the 4,166 Tarik "
-             "confirmed on 10 Nov and said was not to be changed. ORGS still carries 4,166 and this "
-             "run has NOT changed it — a draft is not an agreement, and the instruction was explicit. "
-             "Tarik to confirm which figure is right before release. The rest ties: 2% on Trendyol "
-             "(663 orders, 3,104.72), Namshi (288, 1,204.40), Noon (2, 8.14), Amazon (4, 19.74), and "
-             "no Salla line, correct for بلا عمولة. Namshi's commission is posted to the نون revenue "
-             "account, which mis-states the by-channel split but not the total"),
-    'Inivita':      dict(total=5382.26, fee=1500.0,
-        note="NASAM-ORG-3-11-2026. Fee and the three 7% lines all tie exactly to the platform's own "
-             "GMV (Trendyol 7,966.34, Amazon 30,061.73, Noon 17,432.86). STILL NO SALLA LINE — a "
-             "fourth closed month billed without it (Q9)"),
-    'Alfaris Group':dict(total=3436.30, fee=2500.0,
-        note="NASAM-ORG-6-11-2026. Fee 2,500 plus ten Amazon Retail PO lines at 6% (413.02) and 6% "
-             "on Noon and Trendyol. No Salla line, correct — SONDOS's 376,993 on Salla earns nothing "
-             "by agreement"),
-    'Wadi Halfa':   dict(total=771.00, fee=0.0,
-        note="NASAM-ORG-70-11-2026. Twelve retail PO lines at 4% and still no monthly fee (Q14). "
-             "Every PO on it was delivered 7-28 Sep: 19,275.28 x 4% = 771.01, which pins the retail "
-             "lag at exactly two months (Q11)"),
-    'Nokush':       dict(total=98.52, fee=0.0,
-        note="NASAM-ORG-4-11-2026. Three channels at 7%, no fee"),
+DRAFTED = {}   # November was RELEASED between 6 and 13 Dec; nothing is in draft (bar three stale
+               # Cloud Shelf pass-through drafts, Q25)
+
+# What changed when November was released. The trigger asks for this every close, and this month it
+# mattered: three invoices appeared that were never drafted at all, and two came down on release.
+RELEASED = {
+  'month': '2026-11', 'drafted_total': 19025.08, 'issued_total': 23753.99,
+  'rows': [
+    # client, drafted, issued, note
+    ('Dar Sonbol',    9337.00, 8855.41, 'fee released UNCHANGED at 5,000 — the 481.59 fall is all commission '
+                                        'recalculation as returns settled (Trendyol 663->610 orders, '
+                                        '3,104.72->2,733.01; Namshi 288->269, 1,204.40->1,097.10; Amazon '
+                                        '19.74->17.16). So the 4,166/5,000 question is NOT resolved by the '
+                                        'release: the ledger now says 5,000'),
+    ('Inivita',       5382.26, 5107.75, 'fee unchanged at 1,500; Amazon recalculated 2,104.32->1,829.81. '
+                                        'Still no Salla line (Q9), now on an ISSUED invoice'),
+    ('Alfaris Group', 3436.30, 3436.30, 'released unchanged'),
+    ('Wadi Halfa',     771.00,  771.00, 'released unchanged'),
+    ('Nokush',          98.52,  124.69, 'rose 26.17 and consolidated from three channel lines to two'),
+    ('Al Safa',          0.00, 2646.73, 'NOT DRAFTED — appeared straight as an issued invoice. Its first '
+                                        'commission invoice ever, and it sets its terms (Q16 answered)'),
+    ('Alwaal',           0.00, 1500.00, 'NOT DRAFTED — a brand that was classed self-serve last week, now '
+                                        'isNasamManaged and billed a 1,500 fee'),
+    ('Lana Pets',        0.00, 1312.11, 'NOT DRAFTED — first invoice, terms now known, fee is a part month'),
+  ],
 }
 
 

@@ -1,4 +1,4 @@
-# Platform GMV, active brands — mcp_read.revenue pull 6 Dec 2026 (November close): (brand, channel, ym, gmv, orders)
+# Platform GMV, active brands — mcp_read.revenue pull 13 Dec 2026: (brand, channel, ym, gmv, orders)
 # WHICH BRANDS ARE NASAM'S: mcp_read.brands carries an isNasamManaged flag. It is the platform's own
 # answer and it settles a question this file used to guess at. Read it every run:
 #   SELECT id,"brandName","isActive","isNasamManaged" FROM mcp_read.brands   (includeInactive:true)
@@ -38,8 +38,8 @@ REV_ACT=[
 ("Arabesque","Trendyol","2026-10",255.35,2),
 ("Invita","Amazon","2025-11",7479.44,37),
 ("Invita","Amazon","2025-12",9883.89,48),
-("Invita","Amazon","2026-01",9682.10,54),
-("Invita","Amazon","2026-02",19095.78,125),
+("Invita","Amazon","2026-01",9814.10,54),
+("Invita","Amazon","2026-02",19227.78,125),
 ("Invita","Amazon","2026-03",19579.02,127),
 ("Invita","Amazon","2026-04",16941.30,127),
 ("Invita","Amazon","2026-05",22888.68,110),
@@ -191,7 +191,7 @@ REV_ACT=[
 ("Marah","Salla","2026-11",4610.85,17),
 ("Marah","Trendyol","2026-11",5897.78,90),
 ("Nokush","Jahez","2026-11",404.20,2),
-("Nokush","Salla","2026-11",912.30,5),
+("Nokush","Salla","2026-11",1377.09,7),
 ("Sense","Salla","2026-11",1155.95,7),
 ("Sense","Trendyol","2026-11",932.11,14),
 ("SONDOS","Mahally","2026-11",1395.98,8),
@@ -205,6 +205,13 @@ REV_ACT=[
 # October Salla reading fell 458,243.01 -> 440,150.38, i.e. by 18,092.63, which is exactly
 # Namshi 7,196.40 + Noon 53.40 + Trendyol 10,842.83. Total October GMV is unchanged; only the
 # channel split is corrected. Every month here is after the 13 Aug 2026 integration.
+# AL-SAFA CARE's NON-SALLA channels, from its 20 Oct 2026 integration. Same omission Sonbol had
+# until last week: AL_SAFA_FROM_INTEGRATION is Salla only, so these channels were in no sheet — and
+# as of November they are BILLED, 4% on Noon (131.41) and Trendyol (15.32) on NASAM-ORG-114-11-2026.
+# The invoice ties exactly to the Noon figure below: 3,285.29 x 4% = 131.41.
+("Al-safa Care","Noon","2026-10",1793.68,10),
+("Al-safa Care","Noon","2026-11",3285.29,22),
+("Al-safa Care","Trendyol","2026-11",382.95,6),
 ("Sonbol","Namshi","2026-10",7196.40,38),
 ("Sonbol","Noon","2026-10",53.40,1),
 ("Sonbol","Trendyol","2026-10",10842.83,43),
@@ -232,7 +239,14 @@ RESTATED=[("Nokush","Salla","2025-11",777.45,356.41),("Nokush","Salla","2025-12"
 # Sonbol October, twice: 459,038.29 (22 Nov) -> 458,243.01 (29 Nov) -> 440,150.38 (6 Dec). The
 # second move is not a restatement of value but a CHANNEL SPLIT (see the Sonbol rows above):
 # total October GMV is unchanged, the other channels simply left the Salla rollup.
-("Sonbol","Salla","2026-10",459038.29,440150.38)]
+("Sonbol","Salla","2026-10",459038.29,440150.38),
+# Two closed, paid months moved by exactly +132.00 each with order counts unchanged, which looks
+# like a reclassification rather than trade: 18.48 of commission at Invita's 7% on GMV that only
+# appeared after the months were billed.
+("Invita","Amazon","2026-01",9682.10,9814.10),
+("Invita","Amazon","2026-02",19095.78,19227.78),
+# Marah's October retail PO fell again, 5,593.10 -> 5,410.70 (182.40, i.e. 10.94 at 6%).
+("Marah","Amazon Retail","2026-10",5593.10,5410.70)]
 
 # Invita - Salla from its integration date (10 Sep 2026), for the run that first reports September.
 INVITA_SALLA_FROM_INTEGRATION=(215869.85, 1449)   # 10-30 Sep 2026
@@ -285,6 +299,11 @@ UNMAPPED_FROZEN={"RIWAQ":"2026-11-22"}   # deactivated: figures above are the la
 # 46 days. No contract, no Wafeq contact, no rate. The stores are trading at full volume while the
 # terms are unagreed. (brand, channel, ym, gmv_from_integration, orders)
 NEW_MANAGED_ROWS=[
+# الوعل Alwaal flipped to isNasamManaged this week and was BILLED a 1,500 monthly fee for November
+# (NASAM-ORG-147-11-2026, fee only, no commission line). Integrated 25 Nov, so only the 32,072.89
+# earned from that date is Nasam's — the 81,067.54 the platform shows for all of November includes
+# 24 days of backfill. It was in SELF_SERVE_NOV until this run, which was wrong.
+("الوعل Alwaal","Salla","2026-11",32072.89,162),
 ("Lana Pets","Amazon","2026-11",1343.48,6),
 ("Lana Pets","Mahally","2026-11",8002.04,20),
 ("Lana Pets","Noon","2026-11",2825.48,20),
@@ -305,14 +324,32 @@ NEW_MANAGED_ROWS=[
 ("Bimkook","Noon","2026-10",97.48,2),
 ("Bimkook","Noon","2026-11",331.43,7),
 ]
-NEW_MANAGED_FROM={"Lana Pets":"2026-11-02","The Beauty Secrets":"2026-11-05","عنوان القهوة":"2026-11-05",
+NEW_MANAGED_FROM={"الوعل Alwaal":"2026-11-25","Lana Pets":"2026-11-02","The Beauty Secrets":"2026-11-05","عنوان القهوة":"2026-11-05",
                   "محاسن":"2026-11-05","ناتشورال تاتش":"2026-11-07","Bimkook":"2026-10-26"}
+
+# MANAGED BUT CONNECTED AFTER NOVEMBER — nothing of theirs belongs in this window.
+# The platform flagged four more brands isNasamManaged in the week to 13 Dec. Their integration
+# dates are all December, so every riyal the revenue view shows them earning in November is
+# pre-integration backfill:
+#   دخوني   — THE BIGGEST THING ON THE PLATFORM. 322,782,365.67 SAR and 904,112 orders all-time,
+#             history back to 29 Mar 2025, and 24,940,553.20 on Zid in November alone — more than
+#             four times the rest of the book put together. It synced in December: there are zero
+#             orders before 5 Dec 2026 and its brand id (234) precedes قارورة's (237, integrated
+#             9 Dec). Counting its November would overstate the window roughly five-fold. This is
+#             the integration-date rule earning its keep; do not let it in without a real
+#             integration date and terms.
+#   قارورة   — integrated 9 Dec 2026. Its 17,927.52 of November is backfill.
+#   Breath, Weft — flagged managed, no sales yet.
+# Revisit each at the December close, when a from-integration figure will be the right one to take.
+MANAGED_POST_WINDOW=[
+("دخوني","on or after 2026-12-05",24940553.20,78972),
+("قارورة","2026-12-09",17927.52,116),
+]
 
 # SELF_SERVE_NOV — isNasamManaged=FALSE. App Store stores that joined in November; recorded so the
 # unmapped block is not read as the whole of what the platform syncs. Not Nasam's revenue.
 SELF_SERVE_NOV=[
 ("سيف بلص","2026-11-15",89690.12,337),
-("الوعل Alwaal","2026-11-25",24728.39,123),
 ("ليقنت","2026-11-16",4133.26,29),
 ("متجر باجبع","2026-11-25",2031.54,18),
 ("Ebbdaa art","2026-11-27",2002.82,3),

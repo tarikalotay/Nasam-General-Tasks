@@ -1,4 +1,4 @@
-# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 6 Dec 2026 (November close).
+# Closed retail POs pulled DIRECTLY from mcp_read.purchase_orders — 13 Dec 2026.
 # Q2 is closed: the view now exposes requestedValue / acceptedValue / receivedValue alongside the
 # three stages and an `outcome` label, so the closed-PO CSV export is retired. Retail commission is
 # charged on RECEIVED value, so receivedValue is the base.
@@ -39,7 +39,7 @@ PO_CLOSED=[
 ("Marah","Amazon Retail","2026-07",5179.00),
 ("Marah","Amazon Retail","2026-08",6348.40),
 ("Marah","Amazon Retail","2026-09",5085.80),
-("Marah","Amazon Retail","2026-10",5593.10),
+("Marah","Amazon Retail","2026-10",5410.70),
 ("SONDOS","Amazon Retail","2025-11",1101.60),
 ("SONDOS","Amazon Retail","2025-12",239.94),
 ("SONDOS","Amazon Retail","2026-01",2676.61),
@@ -59,8 +59,8 @@ PO_CLOSED=[
 ("Wadi Halfa","Ninja Retail","2026-08",9120.70),
 ("Wadi Halfa","Ninja Retail","2026-09",13231.84),
 ("Wadi Halfa","Ninja Retail","2026-10",1487.00),
-("Marah","Amazon Retail","2026-11",6431.00),
-("SONDOS","Amazon Retail","2026-11",2651.80),
+("Marah","Amazon Retail","2026-11",7053.40),
+("SONDOS","Amazon Retail","2026-11",2798.70),
 ("Wadi Halfa","Amazon Retail","2026-11",0.00),
 ("Wadi Halfa","Ninja Retail","2026-11",0.00),
 ]
